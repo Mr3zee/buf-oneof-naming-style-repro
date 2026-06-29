@@ -1,0 +1,17 @@
+// Control file (NOT a bug): the SAME feature applied at MESSAGE scope is
+// honored by buf. `buf build --path proto/message_legacy_naming.proto` succeeds.
+//
+// This proves buf understands `features.enforce_naming_style = STYLE_LEGACY`;
+// it simply fails to apply it when the feature is set on a ONEOF instead of a
+// message (see oneof_legacy_naming.proto).
+
+edition = "2024";
+
+package repro;
+
+message MyControlMessage {
+  option features.enforce_naming_style = STYLE_LEGACY;
+
+  int32 field_1 = 1;  // accepted by buf (legacy naming allowed at message scope)
+  int32 field_2 = 2;  // accepted by buf (legacy naming allowed at message scope)
+}

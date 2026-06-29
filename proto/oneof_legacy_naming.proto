@@ -1,0 +1,29 @@
+// Minimal reproduction: buf rejects legacy-named oneof fields even when the
+// oneof opts into `features.enforce_naming_style = STYLE_LEGACY`.
+//
+// In Edition 2024 the default `enforce_naming_style` is `STYLE2024`, which
+// rejects field names such as `oneof_e_1` with:
+//
+//   field name should be snake_case
+//
+// Setting `features.enforce_naming_style = STYLE_LEGACY` is meant to disable
+// that enforcement for the scope it is applied to. buf honors this feature at
+// MESSAGE scope (see message_legacy_naming.proto, which buf accepts), but it
+// IGNORES the feature when it is set on a ONEOF: the oneof's fields are still
+// checked against STYLE2024 and rejected.
+//
+// `protoc` accepts this file. `buf build` rejects it.
+
+edition = "2024";
+
+package repro;
+
+message MyMessage {
+  oneof o {
+    // This opts the oneof (and its fields) out of STYLE2024 naming enforcement.
+    option features.enforce_naming_style = STYLE_LEGACY;
+
+    int32 oneof_e_1 = 5;  // buf: "field name should be snake_case" (should be allowed)
+    int32 oneof_e_2 = 6;  // buf: "field name should be snake_case" (should be allowed)
+  }
+}
